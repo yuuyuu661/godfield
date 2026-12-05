@@ -38,7 +38,7 @@ function mutate(handler) {
 
 function validCount(value) {
   const count = Number(value);
-  return Number.isInteger(count) && count >= 12 && count <= 32 ? count : null;
+  return Number.isInteger(count) && count >= 6 && count <= 32 ? count : null;
 }
 
 function requireAdmin(req, res, next) {
@@ -57,13 +57,13 @@ app.get("/api/state", (_req, res, next) => readState().then(state => res.json(st
 app.post("/api/setup", mutate(async (req, res) => {
   const participantCount = validCount(req.body?.participantCount);
   const format = req.body?.format ?? SINGLE;
-  if (!participantCount) return res.status(400).json({ error: "人数は12〜32の整数で入力してください" });
+  if (!participantCount) return res.status(400).json({ error: "人数は6〜32の整数で入力してください" });
   if (format !== SINGLE && format !== DOUBLE) return res.status(400).json({ error: "大会形式が不正です" });
   const current = await readState();
   if (current.bracketSize && (!ADMIN_PASSWORD || req.headers["x-admin-password"] !== ADMIN_PASSWORD)) {
     return res.status(409).json({ error: "作成済みの表は、上部のリセットボタンからリセットしてください" });
   }
-  const bracketSize = participantCount <= 16 ? 16 : 32;
+  const bracketSize = participantCount <= 8 ? 8 : participantCount <= 16 ? 16 : 32;
   const state = {
     format,
     participantCount,

@@ -70,7 +70,7 @@ function makeSchedule(size, format) {
  * result survives only if the match still has the exact same two entrants.
  */
 export function resolveBracket(state, previous) {
-  if (state.bracketSize !== 16 && state.bracketSize !== 32) {
+  if (![8, 16, 32].includes(state.bracketSize)) {
     return { upper: [], lower: [], finals: [], matches: new Map(), results: {}, champion: null };
   }
 

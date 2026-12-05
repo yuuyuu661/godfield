@@ -3,7 +3,7 @@ import test from "node:test";
 import { BYE, DOUBLE, SINGLE, isPlayer, resolveBracket } from "../public/bracket.js";
 
 function newState(count, format = DOUBLE, filled = true) {
-  const bracketSize = count <= 16 ? 16 : 32;
+  const bracketSize = count <= 8 ? 8 : count <= 16 ? 16 : 32;
   return {
     format, bracketSize, participantCount: count, results: {},
     slots: Array.from({ length: bracketSize }, (_, i) => i < count ? (filled ? "P" + (i + 1) : null) : BYE)
@@ -39,7 +39,7 @@ test("全人数で、さまざまな試合順でも両決勝ルートが2敗で�
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
     return (seed >>> 12) % n;
   };
-  for (let count = 12; count <= 32; count++) {
+  for (let count = 6; count <= 32; count++) {
     for (let i = 0; i < 8; i++) {
       const state = newState(count);
       const { model, losses } = resolveToFinal(state, choose);
@@ -144,7 +144,7 @@ test("決勝の訂正で第2試合が不要になれば結果も消える", () =
 });
 
 test("旧形式の保存済みデータをシングルとして維持する", () => {
-  for (let count = 12; count <= 32; count++) {
+  for (let count = 6; count <= 32; count++) {
     const state = newState(count, SINGLE);
     delete state.format;
     const { model } = resolveToFinal(state);
